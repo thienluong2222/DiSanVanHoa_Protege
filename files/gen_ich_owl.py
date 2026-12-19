@@ -31,7 +31,7 @@ UNVERIFIED_SCOPE = {"E22", "E24", "E29", "E32", "E33", "E39", "E99"}
 WKT_TYPED = "--wkt-typed" in sys.argv
 
 UNESCO_PDF = "https://ich.unesco.org/doc/src/01857-EN.pdf"
-CSV_DIR = Path(__file__).resolve().parent   # chứa 20_di_san_verify.csv, 20_di_san_occurrence_2023_2025.csv
+CSV_DIR = Path(__file__).resolve().parent   # chứa 9_di_san_verify.csv, occurrence_9_di_san_2023_2025.csv
 DSVH_LIST = "https://dsvh.gov.vn/danh-muc-di-san-van-hoa-phi-vat-the-quoc-gia-1789"
 
 
@@ -469,7 +469,7 @@ def build_tbox():
     g.add((TBOX_IRI, RDFS.label, Literal("Intangible cultural heritage ontology (TBox) for image/video recognition", lang="en")))
     g.add((TBOX_IRI, RDFS.comment, Literal(
         "Align CIDOC CRM 7.1.3 chỉ qua annotation ich:crmMapping (không import ECRM). Ghi [chưa verify] khi không có nguồn.", lang="vi")))
-    g.add((TBOX_IRI, OWL.versionInfo, Literal("0.4 - namespace w3id; TemporalRule có ruleStrength/tolerance; ABox 20 di sản nạp từ CSV")))
+    g.add((TBOX_IRI, OWL.versionInfo, Literal("0.4 - namespace w3id; TemporalRule có ruleStrength/tolerance; ABox 9 di sản nạp từ CSV")))
 
     # Annotation properties
     for a in ["nerLabel", "crmMapping", "optional", "source", "verificationStatus", "operationalNote", "datasetId"]:
@@ -481,7 +481,7 @@ def build_tbox():
     g.add((ICH.verificationStatus, RDFS.comment, Literal('Giá trị: "verified" | "unverified"; gắn trên individual (CQ23).', lang="vi")))
     g.add((ICH.operationalNote, RDFS.comment, Literal(
         "Ghi chú mốc VẬN HÀNH của AdminUnit, chỉ dùng khi có nguồn (validFrom là mốc pháp lý).", lang="vi")))
-    g.add((ICH.datasetId, RDFS.comment, Literal("id dòng trong 20_di_san_verify.csv (truy vết nguồn dữ liệu).", lang="vi")))
+    g.add((ICH.datasetId, RDFS.comment, Literal("id dòng trong 9_di_san_verify.csv (truy vết nguồn dữ liệu).", lang="vi")))
     g.add((SKOS.altLabel, RDF.type, OWL.AnnotationProperty))
     for a, vi in [("altLabelNoDiacritics", "tên không dấu"), ("altLabelKhmerTranslit", "phiên âm Khmer"),
                   ("altLabelLocal", "tên địa phương"), ("altLabelListing", "tên theo Danh mục")]:
@@ -615,8 +615,7 @@ def build_abox():
     g.add((ABOX_IRI, RDF.type, OWL.Ontology))
     g.add((ABOX_IRI, OWL.imports, TBOX_IRI))
     g.add((ABOX_IRI, RDFS.comment, Literal(
-        "ABox kiểm thử. Quy ước: individual từ vựng (loại hoạt động, vật phẩm, vai trò...) dùng tiền tố ich:, "
-        "di sản/địa điểm/lần diễn ra dùng ex:. Mọi dữ kiện đều unverified trừ khi ghi khác; tọa độ chỉ xấp xỉ minh họa.", lang="vi")))
+        "ABox sạch: chỉ giữ lại 9 di sản văn hóa phi vật thể và các thực thể liên quan trực tiếp.", lang="vi")))
 
     def ind(iri, classes, vi=None, status="unverified", source=None, comment=None):
         s = iri
@@ -649,8 +648,7 @@ def build_abox():
         for o in objs:
             g.add((s, p, o))
 
-    # ---------------- Từ vựng (ich:) ----------------
-    # Activity types
+    # ---------------- Từ vựng (ich:) liên quan trực tiếp đến 9 di sản ----------------
     for iri, cls, vi in [(ICH.LeCungTrang, ICH.Ritual, "Lễ cúng trăng"), (ICH.DuaGheNgo, ICH.SocialPractice, "Đua ghe Ngo"),
                          (ICH.ThaDenNuoc, ICH.Ritual, "Thả đèn nước"), (ICH.MuaRomVong, ICH.Performance, "Múa Rom vong"),
                          (ICH.DapNuiCat, ICH.SocialPractice, "Đắp núi cát"), (ICH.LeTamPhat, ICH.Ritual, "Lễ tắm Phật"),
@@ -660,7 +658,7 @@ def build_abox():
     g.add((ICH.ThaDenNuoc, RDFS.comment, Literal("Phân loại Ritual là đề xuất, khung gốc chưa liệt kê.", lang="vi")))
     alt(ICH.MuaRomVong, noacc="Mua Rom vong", khmer="Rom Vong")
     alt(ICH.DapNuiCat, noacc="Dap nui cat", khmer="Puôn Phnum Khsách")
-    # Artifacts
+
     for iri, cls, vi in [(ICH.GheNgo, ICH.VehicleVessel, "Ghe Ngo"), (ICH.ComDep, ICH.Offering, "Cốm dẹp"),
                          (ICH.TrangPhucKhmer, ICH.Costume, "Trang phục Khmer"), (ICH.CayBeo, ICH.ToolEquipment, "Cây bẹo"),
                          (ICH.GheThuongHo, ICH.VehicleVessel, "Ghe thương hồ")]:
@@ -670,32 +668,30 @@ def build_abox():
     g.add((ICH.GheThuongHo, RDFS.comment, Literal('Tên "ghe hàng" chưa tìm thấy như thuật ngữ: [chưa verify].', lang="vi")))
     alt(ICH.GheNgo, noacc="Ghe Ngo")
     alt(ICH.CayBeo, noacc="Cay beo")
-    # Roles / venue / temporal
+
     ind(ICH.ConDam, ICH.RoleType, "Con dầm"); kind(ICH.ConDam, "role"); alt(ICH.ConDam, noacc="Con dam")
     ind(ICH.ThuongHo, ICH.RoleType, "Thương hồ"); kind(ICH.ThuongHo, "role"); alt(ICH.ThuongHo, noacc="Thuong ho")
     ind(ICH.MatSongDongGhe, ICH.PracticeVenue, "Mặt sông đông ghe xuồng"); kind(ICH.MatSongDongGhe, "venue")
     ind(ICH.SangSom, ICH.TemporalCue, "Sáng sớm"); kind(ICH.SangSom, "temporal")
-    # Phân loại pháp luật VN (chưa verify)
+
     ind(ICH.LeHoiTruyenThong, ICH.VnCategory, "Lễ hội truyền thống")
     ind(ICH.TapQuanXaHoiVaTinNguong, ICH.VnCategory, "Tập quán xã hội và tín ngưỡng")
-    # usedObjectOfType (type-level)
+
     add(ICH.DuaGheNgo, ICH.usedObjectOfType, ICH.GheNgo)
     add(ICH.LeCungTrang, ICH.usedObjectOfType, ICH.ComDep)
     add(ICH.DungCayBeo, ICH.usedObjectOfType, ICH.CayBeo)
 
-    # ---------------- Địa điểm / hành chính ----------------
+    # ---------------- Địa điểm / hành chính cốt lõi ----------------
     songMaspero = ind(EX.SongMaspero_CauQuay_CauCao, ICH.NaturalFeature, "Sông Maspéro (đoạn Cầu Quay - Cầu Cao)")
     placeSoc = ind(EX.Place_SocTrangArea, ICH.Place, "Vùng Sóc Trăng")
     placeCanTho = ind(EX.Place_CanThoNewArea, ICH.Place, "Vùng Cần Thơ (sau sáp nhập)")
     songCanTho = ind(EX.SongCanTho, ICH.NaturalFeature, "Sông Cần Thơ"); kind(songCanTho, "place")
     alt(songCanTho, noacc="Song Can Tho")
     placeCaiRang = ind(EX.Place_ChoNoiCaiRang, ICH.Place, "Vùng chợ nổi Cái Răng")
-    for iri, vi in [(EX.Place_PhongDien, "Vùng Phong Điền"), (EX.Place_NgaBay, "Vùng Ngã Bảy"), (EX.Place_CaiBe, "Vùng Cái Bè")]:
-        ind(iri, ICH.Place, vi)
     add(songMaspero, ICH.locatedWithin, placeSoc)
     add(placeSoc, ICH.locatedWithin, placeCanTho)
-    add(placeCaiRang, ICH.locatedWithin, EX.Place_CanThoOldArea, songCanTho)   # Place_CanThoOldArea do abox_registry tạo
-    # Geometry (GeoSPARQL tối thiểu) - TỌA ĐỘ XẤP XỈ MINH HỌA, CHƯA VERIFY
+    add(placeCaiRang, ICH.locatedWithin, EX.Place_CanThoOldArea, songCanTho)
+
     for place, gid, wkt, rad in [(songMaspero, EX.Geom_SongMaspero, "POINT(105.9715 9.6030)", "1.0"),
                                  (placeCaiRang, EX.Geom_ChoNoiCaiRang, "POINT(105.7925 10.0067)", "2.0")]:
         add(place, GEO.hasGeometry, gid)
@@ -704,7 +700,7 @@ def build_abox():
         g.add((place, ICH.radiusKm, Literal(rad, datatype=XSD.decimal)))
         g.add((gid, RDFS.comment, Literal("Tọa độ xấp xỉ minh họa cho test, [chưa verify].", lang="vi")))
         g.add((gid, ICH.verificationStatus, Literal("unverified")))
-    # AdminUnit (D7): validFrom = mốc pháp lý (NQ 202/2025/QH15, Prompt 1 #7); mốc vận hành 1/7/2025 [chưa verify]
+
     adminSoc = ind(EX.Admin_SocTrang_pre2025, ICH.AdminUnit, "Tỉnh Sóc Trăng")
     adminCT = ind(EX.Admin_TPCanTho_2025, ICH.AdminUnit, "Thành phố Cần Thơ (sau sáp nhập)",
                   comment="Mốc vận hành 1/7/2025: [chưa verify], nên chưa ghi ich:operationalNote.")
@@ -716,7 +712,7 @@ def build_abox():
     add(adminCT, ICH.coversPlace, placeCanTho)
     g.add((adminCT, ICH.validFrom, Literal("2025-06-12T00:00:00", datatype=XSD.dateTime)))
 
-    # ---------------- Cụm 1: Oóc Om Bóc Sóc Trăng (+ 2 EventHeritage đối chứng) ----------------
+    # ---------------- Di sản #2: Oóc Om Bóc Sóc Trăng ----------------
     ooc = ind(EX.OocOmBocSocTrang, ICH.EventHeritage, "Oóc Om Bóc Sóc Trăng")
     g.add((ooc, ICH.listingName, Literal("Lễ hội Đua ghe Ngo của người Khmer tỉnh Sóc Trăng", lang="vi")))
     alt(ooc, noacc="Ooc Om Boc Soc Trang", khmer="Ok Om Bok", local="Lễ hội Cúng Trăng",
@@ -732,49 +728,28 @@ def build_abox():
     khmer = ind(EX.DongBaoKhmer, ICH.CommunityGroup, "Đồng bào Khmer")
     add(ooc, ICH.hasSignificance, sig)
     add(ooc, ICH.bearerGroup, khmer)
-    # TemporalRule, Occurrence, ListingEntry của cả 20 di sản: abox_registry.py (nạp từ CSV)
 
-    occ = EX.OocOmBocSocTrang_2024   # Occurrence do abox_registry tạo từ CSV
-    # optional extension
-    duaAct = ind(EX.DuaGheNgo_SocTrang_2024, ICH.CulturalActivity, "Đua ghe Ngo Sóc Trăng 2024")
-    add(duaAct, ICH.hasActivityType, ICH.DuaGheNgo)
-    add(occ, ICH.consistsOf, duaAct)
-    agent1 = ind(EX.Agent_001, ICH.Person, "Agent minh họa", comment="Minh họa, không phải dữ kiện.")
-    part = ind(EX.Part_001, ICH.Participation)
-    add(part, ICH.agent, agent1)
-    add(part, ICH.role, ICH.ConDam)
-    add(part, ICH.activity, duaAct)
-
-    romH = ind(EX.MuaRomVong_Heritage, ICH.PracticeHeritage, "Múa Rom vong")
-    g.add((romH, ICH.listingName, Literal("Múa Rom vong", lang="vi")))
-    alt(romH, noacc="Mua Rom vong", khmer="Rom Vong")
-    add(romH, ICH.unescoDomain, ICH.PerformingArts)
-    add(ICH.MuaRomVong, ICH.realizesPractice, romH)
-    add(romH, ICH.featuredInOccurrence, occ)   # kiểm chain featuredInOccurrence ∘ occurrenceOf
-
+    # ---------------- Di sản #6: Tết Chôl Chnăm Thmây ----------------
     chol = ind(EX.CholChnamThmay, ICH.EventHeritage, "Tết Chôl Chnăm Thmây",
-               comment="Đối chứng với Oóc Om Bóc (ứng viên B trong khung gốc).")
+               comment="Đối chứng với Oóc Om Bóc.")
     alt(chol, noacc="Tet Chol Chnam Thmay")
     add(chol, ICH.unescoDomain, ICH.SocialPracticesRitualsFestive)
     add(chol, ICH.typicallyIncludes, ICH.DapNuiCat, ICH.LeTamPhat, ICH.MuaRomVong)
     add(chol, ICH.hasCue, ICH.TrangPhucKhmer)
 
-    sene = ind(EX.SeneDolta, ICH.EventHeritage, "Lễ Sene Dolta")
-    alt(sene, noacc="Sene Dolta")
-
-    pA1 = ind(EX.Pair_A1, ICH.ConfusablePair)
+    pA1 = ind(EX.Pair_A1, ICH.ConfusablePair, "Cặp dễ nhầm: Oóc Om Bóc Sóc Trăng / Tết Chôl Chnăm Thmây")
     add(pA1, ICH.hasMember, ooc, chol)
     g.add((pA1, ICH.discriminatorKind, Literal("cue")))
     g.add((pA1, ICH.discriminatorKind, Literal("temporal")))
     g.add((pA1, ICH.discriminatorNote, Literal(
         "Cùng Khmer, cùng trang phục; phân biệt bằng ghe Ngo/thả đèn nước (Oóc Om Bóc) vs núi cát/tắm Phật (Chôl Chnăm Thmây) và hệ lịch.", lang="vi")))
 
-    # ---------------- Cụm 2: Văn hóa chợ nổi Cái Răng + decoy ----------------
+    # ---------------- Di sản #1: Văn hóa chợ nổi Cái Răng (đã bỏ decoy Phong Điền, Ngã Bảy, Cái Bè) ----------------
     cr = ind(EX.ChoNoiCaiRang, ICH.PracticeHeritage, "Văn hóa chợ nổi Cái Răng")
     g.add((cr, ICH.listingName, Literal("Văn hóa chợ nổi Cái Răng", lang="vi")))
     alt(cr, noacc="Cho noi Cai Rang", listing="Văn hóa chợ nổi Cái Răng")
-    add(cr, ICH.unescoDomain, ICH.SocialPracticesRitualsFestive)       # ánh xạ của tôi
-    add(cr, ICH.vnCategory, ICH.TapQuanXaHoiVaTinNguong)               # [chưa verify mục Danh mục]
+    add(cr, ICH.unescoDomain, ICH.SocialPracticesRitualsFestive)
+    add(cr, ICH.vnCategory, ICH.TapQuanXaHoiVaTinNguong)
     add(cr, ICH.hasLocality, placeCaiRang)
     add(cr, ICH.hasCue, ICH.CayBeo, ICH.GheThuongHo, songCanTho)
     add(cr, ICH.hasDistinctiveCue, ICH.MatSongDongGhe)
@@ -782,26 +757,7 @@ def build_abox():
     add(cr, ICH.involvesRole, ICH.ThuongHo)
     add(cr, ICH.typicallyIncludes, ICH.DungCayBeo, ICH.BuonBanTrenSong)
 
-    decoys = [(EX.ChoNoiPhongDien, "Chợ nổi Phong Điền", EX.Place_PhongDien, [ICH.CayBeo, ICH.GheThuongHo, songCanTho]),
-              (EX.ChoNoiNgaBay, "Chợ nổi Ngã Bảy", EX.Place_NgaBay, [ICH.CayBeo, ICH.GheThuongHo]),
-              (EX.ChoNoiCaiBe, "Chợ nổi Cái Bè", EX.Place_CaiBe, [ICH.CayBeo, ICH.GheThuongHo])]
-    for iri, vi, pl, cues in decoys:
-        d = ind(iri, ICH.LookalikeElement, vi)
-        add(d, ICH.hasLocality, pl)
-        add(d, ICH.hasCue, *cues)
-        add(cr, ICH.confusableWith, d)
-    for pid, dec, kinds, note in [
-        (EX.Pair_B1, EX.ChoNoiPhongDien, ["place", "cue"],
-         "Cùng trên sông Cần Thơ, cùng cây bẹo; phân biệt bằng vị trí (GPS/OCR). Phong Điền thưa ghe hơn (yếu, tương đối, chưa có ngưỡng)."),
-        (EX.Pair_B2, EX.ChoNoiNgaBay, ["place"], "Cùng cue chung; chỉ phân biệt bằng vị trí."),
-        (EX.Pair_B3, EX.ChoNoiCaiBe, ["place"], "Sông Tiền vs sông Cần Thơ (OCR/GPS).")]:
-        p = ind(pid, ICH.ConfusablePair)
-        add(p, ICH.hasMember, cr, dec)
-        for k in kinds:
-            g.add((p, ICH.discriminatorKind, Literal(k)))
-        g.add((p, ICH.discriminatorNote, Literal(note, lang="vi")))
-
-    # ---------------- 20 di sản từ CSV ----------------
+    # ---------------- Nạp 9 di sản từ CSV ----------------
     import abox_registry
     abox_registry.build(g, ind, add, kind, alt, CSV_DIR)
     return g
@@ -814,19 +770,17 @@ def main():
     tb, ab = build_tbox(), build_abox()
     tb.serialize(out / "ich-tbox.ttl", format="turtle")
     ab.serialize(out / "ich-abox.ttl", format="turtle")
-    # catalog cho Protégé: owl:imports <TBOX_IRI> -> ich-tbox.ttl (mở ABox mà không cần mạng)
     (out / "catalog-v001.xml").write_text(
         '<?xml version="1.0" encoding="UTF-8" standalone="no"?>\n'
         '<catalog prefer="public" xmlns="urn:oasis:names:tc:entity:xmlns:xml:catalog">\n'
         f'    <uri name="{TBOX_IRI}" uri="ich-tbox.ttl"/>\n'
         '</catalog>\n', encoding="utf-8")
-    # Bản gộp một file (RDF/XML) để mở thẳng trong Protégé, không phụ thuộc owl:imports/catalog
     full = Graph()
     for p, ns in [("ich", ICH), ("ex", EX), ("owl", OWL), ("rdfs", RDFS), ("xsd", XSD), ("skos", SKOS), ("geo", GEO)]:
         full.bind(p, ns)
     FULL_IRI = URIRef(str(TBOX_IRI) + "/full")
     full.add((FULL_IRI, RDF.type, OWL.Ontology))
-    full.add((FULL_IRI, RDFS.label, Literal("ICH Mekong - TBox + ABox gộp (để xem đồ thị trong Protégé)", lang="vi")))
+    full.add((FULL_IRI, RDFS.label, Literal("ICH Mekong - TBox + ABox gộp (chỉ 9 di sản)", lang="vi")))
     for gg in (tb, ab):
         for t in gg:
             if t[0] in (TBOX_IRI, ABOX_IRI) and t[1] in (RDF.type, OWL.imports, RDFS.label, RDFS.comment, OWL.versionInfo):

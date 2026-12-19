@@ -21,7 +21,7 @@ geo:hasGeometry a owl:ObjectProperty ;
     rdfs:label "Intangible cultural heritage ontology (TBox) for image/video recognition"@en,
         "Ontology di sản văn hóa phi vật thể (TBox) phục vụ nhận diện ảnh/video"@vi ;
     rdfs:comment "Align CIDOC CRM 7.1.3 chỉ qua annotation ich:crmMapping (không import ECRM). Ghi [chưa verify] khi không có nguồn."@vi ;
-    owl:versionInfo "0.4 - namespace w3id; TemporalRule có ruleStrength/tolerance; ABox 20 di sản nạp từ CSV" .
+    owl:versionInfo "0.4 - namespace w3id; TemporalRule có ruleStrength/tolerance; ABox 9 di sản nạp từ CSV" .
 
 ich:Costume a owl:Class ;
     rdfs:label "Costume"@en,
@@ -253,7 +253,7 @@ ich:cueKind a owl:DatatypeProperty,
     ich:crmMapping "custom - không có tương đương trong CIDOC CRM 7.1.3" .
 
 ich:datasetId a owl:AnnotationProperty ;
-    rdfs:comment "id dòng trong 20_di_san_verify.csv (truy vết nguồn dữ liệu)."@vi .
+    rdfs:comment "id dòng trong 9_di_san_verify.csv (truy vết nguồn dữ liệu)."@vi .
 
 ich:dayEnd a owl:DatatypeProperty,
         owl:FunctionalProperty ;
@@ -1115,13 +1115,13 @@ ich:Participation a owl:Class ;
         "(Optional) Sự tham gia của một agent với một vai trò trong một activity."@vi ;
     rdfs:subClassOf [ a owl:Restriction ;
             owl:cardinality "1"^^xsd:nonNegativeInteger ;
-            owl:onProperty ich:agent ],
+            owl:onProperty ich:activity ],
         [ a owl:Restriction ;
             owl:cardinality "1"^^xsd:nonNegativeInteger ;
             owl:onProperty ich:role ],
         [ a owl:Restriction ;
             owl:cardinality "1"^^xsd:nonNegativeInteger ;
-            owl:onProperty ich:activity ] ;
+            owl:onProperty ich:agent ] ;
     ich:crmMapping "PC14 = P14 + P14.1 | CIDOC CRM 7.1.3: http://www.cidoc-crm.org/cidoc-crm/PC14_carried_out_by ; https://cidoc-crm.org/html/cidoc_crm_v7.1.3.html#P14" ;
     ich:optional true .
 
@@ -1267,16 +1267,16 @@ ich:Occurrence a owl:Class ;
         "Một lần diễn ra cụ thể trong một năm."@vi ;
     rdfs:subClassOf [ a owl:Restriction ;
             owl:cardinality "1"^^xsd:nonNegativeInteger ;
-            owl:onProperty ich:startDate ],
+            owl:onProperty ich:endDate ],
+        [ a owl:Restriction ;
+            owl:cardinality "1"^^xsd:nonNegativeInteger ;
+            owl:onProperty ich:occurrenceOf ],
         [ a owl:Restriction ;
             owl:minCardinality "1"^^xsd:nonNegativeInteger ;
             owl:onProperty ich:tookPlaceAt ],
         [ a owl:Restriction ;
             owl:cardinality "1"^^xsd:nonNegativeInteger ;
-            owl:onProperty ich:endDate ],
-        [ a owl:Restriction ;
-            owl:cardinality "1"^^xsd:nonNegativeInteger ;
-            owl:onProperty ich:occurrenceOf ] ;
+            owl:onProperty ich:startDate ] ;
     ich:crmMapping "E7 + P4 → E52 | CIDOC CRM 7.1.3: https://cidoc-crm.org/html/cidoc_crm_v7.1.3.html#E7 ; https://cidoc-crm.org/html/cidoc_crm_v7.1.3.html#P4 ; https://cidoc-crm.org/html/cidoc_crm_v7.1.3.html#E52" .
 
 ich:HeritageElement a owl:Class ;
@@ -1289,9 +1289,9 @@ ich:HeritageElement a owl:Class ;
     ich:crmMapping "E55 ⊂ E28 | CIDOC CRM 7.1.3: https://cidoc-crm.org/html/cidoc_crm_v7.1.3.html#E55 ; https://cidoc-crm.org/html/cidoc_crm_v7.1.3.html#E28" ;
     ich:nerLabel "CULTURAL_HERITAGE" .
 
-[] a owl:AllDifferent ;
-    owl:distinctMembers ( ich:OralTraditionsExpressions ich:PerformingArts ich:SocialPracticesRitualsFestive ich:KnowledgeNatureUniverse ich:TraditionalCraftsmanship ) .
-
 [] a owl:AllDisjointClasses ;
     owl:members ( ich:CueBearer ich:HeritageDomain ich:TemporalCue ich:TemporalRule ich:Occurrence ich:Place ich:AdminUnit ich:Agent ich:RoleType ich:Participation ich:ActivityType ich:PracticeVenue ich:CulturalArtifact ich:CulturalConcept ich:ConfusablePair ich:ListingEntry geo:Geometry ) .
+
+[] a owl:AllDifferent ;
+    owl:distinctMembers ( ich:OralTraditionsExpressions ich:PerformingArts ich:SocialPracticesRitualsFestive ich:KnowledgeNatureUniverse ich:TraditionalCraftsmanship ) .
 

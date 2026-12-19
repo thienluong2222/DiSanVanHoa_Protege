@@ -362,7 +362,7 @@ def sparql_suite(g):
         byname[str(r.cue).split('#')[-1]] = n
         print(f"  {str(r.cue).split('#')[-1]:<22}{str(r.kind):<10}{n:>3}{math.log(N / n):>7.2f}  {r.bearers}")
     # GheNgo, ComDep = 2: Oóc Om Bóc Sóc Trăng + Ok Om Bok Trà Vinh (qua chain typicallyIncludes ∘ usedObjectOfType)
-    results["b"] = (N == 23 and byname.get("CayBeo") == 4 and byname.get("GheNgo") == 2
+    results["b"] = (N == 14 and byname.get("CayBeo") == 4 and byname.get("GheNgo") == 2
                     and byname.get("TrangPhucKhmer") == 2 and byname.get("ComDep") == 2 and byname.get("DuaGheNgo") == 2)
 
     # (c) chỉ trả HeritageElement, không trả LookalikeElement
@@ -386,11 +386,9 @@ def sparql_suite(g):
     # (d) EventHeritage có rule trùng một ngày âm (CQ13), xử lý vắt tháng và đúng hệ lịch
     hr("(d) CQ13: EventHeritage có TemporalRule chứa ngày (cùng calendarSystem, vắt tháng)")
     probes = [("vn_lunar", 10, 15, {"OocOmBocSocTrang", "OkOmBokTraVinh"}),
-              ("vn_lunar", 8, 30, {"SeneDolta", "HoiDuaBoBayNui"}),
-              ("vn_lunar", 9, 1, {"SeneDolta", "HoiDuaBoBayNui"}),
-              ("vn_lunar", 8, 27, {"LeHoiDinhNguyenTrungTruc"}),
-              ("vn_lunar", 2, 15, {"NghinhOngSongDoc", "ChroiRumChek", "ViaBaThuyLong"}),
-              ("vn_lunar", 4, 14, {"KyYenDinhBinhThuy", "DomLongNeakTa"}),
+              ("vn_lunar", 8, 30, {"HoiDuaBoBayNui"}),
+              ("vn_lunar", 9, 1, {"HoiDuaBoBayNui"}),
+              ("vn_lunar", 4, 22, {"ViaBaChuaXuNuiSam"}),
               ("solar", 4, 14, {"CholChnamThmay"}),
               ("khmer_lunar", 10, 15, set()),        # rule Khmer không có monthStart (chưa chốt cách đánh số)
               ("vn_lunar", 6, 1, set())]
@@ -441,8 +439,8 @@ def sparql_suite(g):
     print(f"  {len(best)} occurrence kiểm được | strict lệch: {len(strict_fail)} | có dung sai lệch: {len(tol_fail)}")
     for n in strict_fail:
         print(f"    strict ✗ {n:<32} {'(dung sai ✓)' if n not in tol_fail else '(dung sai ✗)'}")
-    must_shift = {"OocOmBocSocTrang_2025", "SeneDolta_2025", "HoiDuaBoBayNui_2025", "OkOmBokTraVinh_2025"}
-    results["e"] = (not tol_fail) and must_shift <= set(strict_fail) and len(best) == 21
+    must_shift = {"OocOmBocSocTrang_2025", "HoiDuaBoBayNui_2025", "OkOmBokTraVinh_2025"}
+    results["e"] = (not tol_fail) and must_shift <= set(strict_fail) and len(best) == 14
     return results
 
 
